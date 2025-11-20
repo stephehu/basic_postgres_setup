@@ -18,4 +18,26 @@ conn = psycopg2.connect(
     port=DB_PORT)
 
 cur = conn.cursor()
-print("Connected to the database successfully!")
+cur.execute("""
+    create table if not exists users (
+    id serial primary key,
+    first_name varchar(50),
+    last_name varchar(50)
+    );
+    """)
+
+cur.execute("""
+            insert into users (first_name, last_name) values ('John', 'Appleseed')
+            on conflict do nothing;
+            """)
+
+cur.execute("select * from users;")
+
+rows = cur.fetchall()
+for row in rows:
+    print(row)
+
+
+conn.commit()
+cur.close()
+conn.close()
